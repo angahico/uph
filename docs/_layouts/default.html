@@ -10,12 +10,14 @@
       href="{{ '/assets/css/extra.css' | relative_url }}"
     />
   </head>
-  <body>
+  <body lang="{{ page.lang | default: site.lang | default: 'en' }}">
     <header>{% include header.html %}</header>
-    <main>{{ content }}</main>
+
+    <main class="content">{{ content }}</main>
+
     <footer>
       <p>
-        &copy; {{ site.time | date: "%Y" }} {{ site.title | default: 'UPH' }}
+        &copy; {{ site.time | date: "%Y" }} {{ site.title | default: "UPH" }}
       </p>
     </footer>
   </body>
