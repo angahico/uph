@@ -1,12 +1,12 @@
-name: Build and Deploy Jekyll site
+name: Build Jekyll site in gh-pages branch
 
 on:
   push:
     branches:
-      - main
+      - gh-pages
 
 jobs:
-  build-deploy:
+  build:
     runs-on: ubuntu-latest
 
     steps:
@@ -16,15 +16,21 @@ jobs:
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.2
+          ruby-version: "3.2"
           bundler-cache: true
 
       - name: Build site
         run: |
+          cd docs
+          echo 'source "https://rubygems.org"' > Gemfile
+          echo 'gem "jekyll", "~> 4.3.3"' >> Gemfile
+          echo 'gem "minima", "~> 2.5"' >> Gemfile
+          echo 'gem "jekyll-seo-tag"' >> Gemfile
+          echo 'gem "jekyll-feed"' >> Gemfile
           bundle install
-          bundle exec jekyll build --source docs --destination _site
+          bundle exec jekyll build --destination ../_site
 
-      - name: Deploy to gh-pages
+      - name: Deploy built site (overwrite gh-pages root)
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
