@@ -3,7 +3,7 @@ name: Build & Deploy Jekyll
 on:
   push:
     branches:
-      - main # source branch
+      - main # your source branch
 
 jobs:
   build-deploy:
