@@ -1,7 +1,9 @@
-title: UPH — Unified Party Hub
+title: UPH-Unified Party Hub
 description: Party master module for ERPNext
-baseurl: ""
-url: ""
+theme: jekyll-theme-cayman
+url: https://Sendipad.github.io
+baseurl: /uph
+repository: https://github.com/Sendipad/uph
 lang: en
 theme: minima
 plugins:
