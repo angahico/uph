@@ -1,0 +1,15 @@
+title: UPH — Unified Party Hub
+description: Party master module for ERPNext
+baseurl: ""
+url: ""
+lang: en
+theme: minima
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default

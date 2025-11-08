@@ -1,0 +1,9 @@
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin:0; padding:0 1rem; }
+header, footer { padding: 1rem 0; border-bottom: 1px solid #eee; }
+.main-nav { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+.nav-links { list-style:none; display:flex; gap:1rem; margin:0; padding:0; }
+.nav-links a { text-decoration:none; color:inherit; }
+
+/* RTL for Arabic pages */
+html[lang="ar"], body[lang="ar"] { direction: rtl; text-align: right; }
+html[lang="ar"] table, html[lang="ar"] pre, html[lang="ar"] code { direction: ltr; text-align: left; }
