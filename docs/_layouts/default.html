@@ -2,12 +2,9 @@
 <html lang="{{ page.lang | default: site.lang | default: 'en' }}">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>{{ page.title | default: site.title }}</title>
-
     {% seo %}
-
-    <!-- Site stylesheet -->
     <link
       rel="stylesheet"
       href="{{ '/assets/css/extra.css' | relative_url }}"
@@ -15,9 +12,7 @@
   </head>
   <body>
     <header>{% include header.html %}</header>
-
-    <main class="content">{{ content }}</main>
-
+    <main>{{ content }}</main>
     <footer>
       <p>
         &copy; {{ site.time | date: "%Y" }} {{ site.title | default: 'UPH' }}

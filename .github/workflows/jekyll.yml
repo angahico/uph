@@ -1,22 +1,20 @@
-name: Build Jekyll Documentation
+name: Build and Deploy Jekyll site
 
 on:
   push:
     branches:
-      - gh-pages # trigger when gh-pages is updated
+      - main # or your source branch
 
 jobs:
-  build:
+  build-deploy:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.2"
+          ruby-version: 3.2
           bundler-cache: true
 
       - name: Install dependencies
@@ -24,7 +22,15 @@ jobs:
           cd docs
           bundle install
 
-      - name: Build Jekyll site
+      - name: Build site
         run: |
           cd docs
           bundle exec jekyll build --destination ../_site
+
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: _site
+          force_orphan: true
