@@ -1,9 +1,9 @@
-name: Build and Deploy Jekyll site
+name: Build & Deploy Jekyll
 
 on:
   push:
     branches:
-      - main # or your source branch
+      - main # source branch
 
 jobs:
   build-deploy:
@@ -22,7 +22,7 @@ jobs:
           cd docs
           bundle install
 
-      - name: Build site
+      - name: Build Jekyll site
         run: |
           cd docs
           bundle exec jekyll build --destination ../_site
