@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Unified Party Hub</title><link>https://sendipad.github.io/uph/ar/</link><description>Recent content on Unified Party Hub</description><generator>Hugo</generator><language>ar</language><atom:link href="https://sendipad.github.io/uph/ar/index.xml" rel="self" type="application/rss+xml"/><item><title>منصة توحيد الأطراف (Unified Party Hub)</title><link>https://sendipad.github.io/uph/ar/docs/introduction/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://sendipad.github.io/uph/ar/docs/introduction/</guid><description>&lt;h1 id="منصة-توحيد-الأطراف-unified-party-hub"&gt;منصة توحيد الأطراف (Unified Party Hub)&lt;a class="anchor" href="#%d9%85%d9%86%d8%b5%d8%a9-%d8%aa%d9%88%d8%ad%d9%8a%d8%af-%d8%a7%d9%84%d8%a3%d8%b7%d8%b1%d8%a7%d9%81-unified-party-hub"&gt;#&lt;/a&gt;&lt;/h1&gt;
+&lt;h2 id="مقدمة"&gt;مقدمة&lt;a class="anchor" href="#%d9%85%d9%82%d8%af%d9%85%d8%a9"&gt;#&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;تواجه الشركات الصغيرة والمتوسطة تحديات متكرّرة عند إدارة بيانات العملاء والموردين والجهات الأخرى داخل أنظمة ERPNext.&lt;/p&gt;
+&lt;!-- raw HTML omitted --&gt;
+&lt;p&gt;&lt;strong&gt;مشكلات واقعية تواجه الشركات:&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;الحاجة إلى &lt;strong&gt;دعم تعدد العملات بشكل كامل&lt;/strong&gt; في جميع التعاملات والتقارير.&lt;/li&gt;
+&lt;li&gt;صعوبة الحصول على &lt;strong&gt;تقارير مالية موحدة ودقيقة&lt;/strong&gt; تربط كل أنواع الأطراف.&lt;/li&gt;
+&lt;li&gt;تكرار بيانات الأطراف في أكثر من مكان داخل النظام.&lt;/li&gt;
+&lt;li&gt;عدم وجود &lt;strong&gt;بعد محاسبي مخصص&lt;/strong&gt; يمكن استخدامه لتحليل الأداء المالي للأطراف.&lt;/li&gt;
+&lt;li&gt;مشكلة &lt;strong&gt;تعدد الأدوار (Role Type)&lt;/strong&gt; للطرف الواحد (عميل + مورد + موظف).&lt;/li&gt;
+&lt;li&gt;ضعف المرونة لتطبيق نفس الفكرة في مجالات أخرى كالمستشفيات أو الجمعيات أو الشركاء التجاريين.
+&lt;!-- raw HTML omitted --&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id="الحل"&gt;الحل&lt;a class="anchor" href="#%d8%a7%d9%84%d8%ad%d9%84"&gt;#&lt;/a&gt;&lt;/h2&gt;
+&lt;!-- raw HTML omitted --&gt;
+&lt;p&gt;تقدّم &lt;strong&gt;منصة توحيد الأطراف (Unified Party Hub)&lt;/strong&gt; إطاراً موحداً لإدارة جميع الأطراف في سجل رئيسي واحد يسمى &lt;strong&gt;Party Master&lt;/strong&gt;.&lt;br&gt;
+من خلاله، يتم دمج البيانات وربطها بالمستندات المالية بشكل ذكي، مع دعم العملات المتعددة وإزالة التكرار.&lt;/p&gt;</description></item></channel></rss>
