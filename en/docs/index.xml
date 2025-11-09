@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Docs on Unified Party Hub</title><link>https://sendipad.github.io/uph/en/docs/</link><description>Recent content in Docs on Unified Party Hub</description><generator>Hugo</generator><language>en</language><atom:link href="https://sendipad.github.io/uph/en/docs/index.xml" rel="self" type="application/rss+xml"/><item><title>Unified Party Hub</title><link>https://sendipad.github.io/uph/en/docs/introduction/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://sendipad.github.io/uph/en/docs/introduction/</guid><description>&lt;h1 id="unified-party-hub"&gt;Unified Party Hub&lt;a class="anchor" href="#unified-party-hub"&gt;#&lt;/a&gt;&lt;/h1&gt;
+&lt;h2 id="introduction"&gt;Introduction&lt;a class="anchor" href="#introduction"&gt;#&lt;/a&gt;&lt;/h2&gt;
+&lt;p&gt;Small and medium-sized businesses face recurring challenges when managing customer, supplier, and other party data within ERPNext systems.&lt;/p&gt;
+&lt;blockquote class="book-hint warning"&gt;
+
+**Real challenges faced by businesses:**
+- The need for **full multi-currency support** in all transactions and reports.
+- Difficulty obtaining **unified and accurate financial reports** that connect all types of parties.
+- Duplicate party data in multiple places within the system.
+- Lack of a **dedicated analytic dimension** to analyze party financial performance.
+- **Multiple role types** for a single party (customer + supplier + employee).
+- Limited flexibility to apply the same concept in other sectors such as hospitals, associations, or business partners.
+&lt;/blockquote&gt;
+&lt;hr&gt;
+&lt;h2 id="solution"&gt;Solution&lt;a class="anchor" href="#solution"&gt;#&lt;/a&gt;&lt;/h2&gt;
+&lt;blockquote class="book-hint info"&gt;
+
+**Unified Party Hub** provides a unified framework to manage all parties in a single master record called **Party Master**. 
+It merges data and intelligently links it to financial documents, with multi-currency support and duplication removal.
+&lt;/blockquote&gt;
+&lt;hr&gt;
+&lt;h2 id="key-features"&gt;Key Features&lt;a class="anchor" href="#key-features"&gt;#&lt;/a&gt;&lt;/h2&gt;
+&lt;h3 id="-data-unification"&gt;🔹 Data Unification&lt;a class="anchor" href="#-data-unification"&gt;#&lt;/a&gt;&lt;/h3&gt;
+&lt;p&gt;All parties (customer, supplier, employee, partner&amp;hellip;) are organized under a &lt;strong&gt;single master record&lt;/strong&gt;, ensuring data consistency and preventing duplication.&lt;/p&gt;</description></item></channel></rss>
