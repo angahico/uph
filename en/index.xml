@@ -102,5 +102,41 @@ Party Master Settings → table Document Types
 Add any custom doctype that has a Link or Dynamic Link to a party
 System will auto-insert party_master field and keep it in sync
 Child tables supported – set Parent Doctype (e.g. “Journal Entry Account” parent = “Journal Entry”)&lt;/p&gt;</description></item><item><title/><link>https://sendipad.github.io/uph/en/docs/architecture_deep-dive/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://sendipad.github.io/uph/en/docs/architecture_deep-dive/</guid><description>&lt;p&gt;Architecture Deep-Dive
-1 Entity Relationship
-&lt;!-- raw HTML omitted --&gt;&lt;/p&gt;</description></item></channel></rss>
+1 Entity Relationship&lt;/p&gt;
+&lt;pre class="mermaid"&gt;erDiagram
+ PARTY_MASTER ||--o{ PARTY_MASTER_ROLE : &amp;#34;has&amp;#34;
+ PARTY_MASTER ||--o{ CUSTOMER_EUR : &amp;#34;1-N (EUR)&amp;#34;
+ PARTY_MASTER ||--o{ CUSTOMER_USD : &amp;#34;1-N (USD)&amp;#34;
+ PARTY_MASTER ||--o{ SUPPLIER_JPY : &amp;#34;1-N (JPY)&amp;#34;
+ PARTY_MASTER ||--o{ EMPLOYEE : &amp;#34;1-N (optional)&amp;#34;
+ PARTY_MASTER ||--o{ GL_ENTRY : &amp;#34;1-N (always)&amp;#34;
+
+ CUSTOMER_EUR ||--o{ SALES_INVOICE_EUR : &amp;#34;1-N&amp;#34;
+ CUSTOMER_USD ||--o{ SALES_INVOICE_USD : &amp;#34;1-N&amp;#34;
+ SUPPLIER_JPY ||--o{ PURCHASE_INVOICE_JPY : &amp;#34;1-N&amp;#34;
+
+ PARTY_MASTER {
+ string party_number PK
+ string party_name
+ string is_group
+ }
+ CUSTOMER_EUR {
+ string name PK
+ string party_master FK
+ string default_currency &amp;#34;EUR&amp;#34;
+ }
+ CUSTOMER_USD {
+ string name PK
+ string party_master FK
+ string default_currency &amp;#34;USD&amp;#34;
+ }
+ SUPPLIER_JPY {
+ string name PK
+ string party_master FK
+ string default_currency &amp;#34;JPY&amp;#34;
+ }
+ GL_ENTRY {
+ string name PK
+ string party_master FK
+ string account_currency
+ }&lt;/pre&gt;</description></item></channel></rss>
