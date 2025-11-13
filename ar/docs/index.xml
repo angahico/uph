@@ -18,12 +18,12 @@
 &lt;blockquote class="book-hint info"&gt;
 
 
-&lt;p&gt;تقدّم &lt;strong&gt;منصة توحيد الأطراف (Unified Party Hub)&lt;/strong&gt; إطاراً موحداً لإدارة جميع الأطراف في سجل رئيسي واحد يسمى &lt;strong&gt;Party Master&lt;/strong&gt;.&lt;/p&gt;</description></item><item><title>إعدادات جهة الاطراف الرئيسية</title><link>https://sendipad.github.io/uph/ar/docs/Settings/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://sendipad.github.io/uph/ar/docs/Settings/</guid><description>&lt;p&gt;&lt;blockquote class="book-hint info"&gt;
+&lt;p&gt;تقدّم &lt;strong&gt;منصة توحيد الأطراف (Unified Party Hub)&lt;/strong&gt; إطاراً موحداً لإدارة جميع الأطراف في سجل رئيسي واحد يسمى &lt;strong&gt;Party Master&lt;/strong&gt;.&lt;/p&gt;</description></item><item><title>إعدادات الطرف الرئيسي</title><link>https://sendipad.github.io/uph/ar/docs/Settings/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://sendipad.github.io/uph/ar/docs/Settings/</guid><description>&lt;blockquote class="book-hint info"&gt;
 
-**عند تثبيت التطبيق**، ستكون معظم الإعدادات متاحة بشكل **ديناميكي**. ما عليك سوى **معرفة المزيد** لجعل كل شيء يعمل بسلاسة.
+&lt;strong&gt;عند تثبيت التطبيق&lt;/strong&gt;، ستكون معظم الإعدادات متاحة بشكل &lt;strong&gt;ديناميكي&lt;/strong&gt;. &lt;strong&gt;عليك فقط أن تتعلم المزيد&lt;/strong&gt; لضمان سير كل شيء بسلاسة.
 &lt;/blockquote&gt;
-إعدادات جهة الاتصال الرئيسية (Party Master Settings) ← جدول أنواع جهات الاتصال (Party Types)&lt;/p&gt;
-&lt;p&gt;سيتم تعيين جميع أنواع جهات الاتصال من أنواع جهات الاتصال في ERPNext هنا.&lt;/p&gt;
+&lt;p&gt;إعدادات الطرف الرئيسي (Party Master Settings) → جدول &lt;!-- raw HTML omitted --&gt;أنواع الأطراف&lt;!-- raw HTML omitted --&gt; (Party Types)&lt;/p&gt;
+&lt;p&gt;سيتم تعيين جميع أنواع الأطراف من أنواع الأطراف في ERPNext هنا.&lt;/p&gt;
 &lt;table&gt;
  &lt;thead&gt;
  &lt;tr&gt;
@@ -33,15 +33,15 @@
  &lt;/thead&gt;
  &lt;tbody&gt;
  &lt;tr&gt;
- &lt;td style="text-align: left"&gt;&lt;strong&gt;إلزامي (Mandatory)&lt;/strong&gt;&lt;/td&gt;
- &lt;td style="text-align: left"&gt;تصبح جهة الاتصال الرئيسية &lt;strong&gt;مطلوبة&lt;/strong&gt; عند حفظ عميل/مورد/&amp;hellip;&lt;/td&gt;
+ &lt;td style="text-align: left"&gt;&lt;!-- raw HTML omitted --&gt;إلزامي (Mandatory)&lt;!-- raw HTML omitted --&gt;&lt;/td&gt;
+ &lt;td style="text-align: left"&gt;يصبح &lt;!-- raw HTML omitted --&gt;الطرف الرئيسي&lt;!-- raw HTML omitted --&gt; &lt;!-- raw HTML omitted --&gt;مطلوبًا&lt;!-- raw HTML omitted --&gt; عند حفظ عميل/مورد/&amp;hellip;&lt;/td&gt;
  &lt;/tr&gt;
  &lt;tr&gt;
- &lt;td style="text-align: left"&gt;&lt;strong&gt;السماح بجهات اتصال متعددة (Allow Multi Party)&lt;/strong&gt;&lt;/td&gt;
- &lt;td style="text-align: left"&gt;يمكن لأكثر من عميل (أو مورد) الإشارة إلى &lt;strong&gt;نفس جهة الاتصال الرئيسية&lt;/strong&gt; – يتم التمييز بينها بواسطة &lt;strong&gt;حقل القاعدة (Rule Field)&lt;/strong&gt; (على سبيل المثال: &lt;code&gt;default_currency&lt;/code&gt;)&lt;/td&gt;
+ &lt;td style="text-align: left"&gt;&lt;!-- raw HTML omitted --&gt;السماح بأطراف متعددة (Allow Multi Party)&lt;!-- raw HTML omitted --&gt;&lt;/td&gt;
+ &lt;td style="text-align: left"&gt;يمكن لأكثر من عميل (أو مورد) الإشارة إلى &lt;!-- raw HTML omitted --&gt;نفس الطرف الرئيسي&lt;!-- raw HTML omitted --&gt; – يتم التمييز بينها بواسطة &lt;!-- raw HTML omitted --&gt;حقل القاعدة (Rule Field)&lt;!-- raw HTML omitted --&gt; (على سبيل المثال: &lt;code&gt;default_currency&lt;/code&gt;)&lt;/td&gt;
  &lt;/tr&gt;
  &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;hr&gt;
 &lt;h2 id="82-أنواع-مستندات-المعاملات-transaction-doctypes"&gt;8.2 أنواع مستندات المعاملات (Transaction doctypes)&lt;a class="anchor" href="#82-%d8%a3%d9%86%d9%88%d8%a7%d8%b9-%d9%85%d8%b3%d8%aa%d9%86%d8%af%d8%a7%d8%aa-%d8%a7%d9%84%d9%85%d8%b9%d8%a7%d9%85%d9%84%d8%a7%d8%aa-transaction-doctypes"&gt;#&lt;/a&gt;&lt;/h2&gt;
-&lt;p&gt;إعدادات جهة الاتصال الرئيسية (Party Master Settings) ← جدول أنواع المستندات (Document Types)&lt;/p&gt;</description></item></channel></rss>
+&lt;p&gt;إعدادات الطرف الرئيسي (Party Master Settings) → جدول &lt;!-- raw HTML omitted --&gt;أنواع المستندات&lt;!-- raw HTML omitted --&gt; (Document Types)&lt;/p&gt;</description></item></channel></rss>
