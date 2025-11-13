@@ -22,7 +22,7 @@
 
 &lt;strong&gt;عند تثبيت التطبيق&lt;/strong&gt;، ستكون معظم الإعدادات متاحة بشكل &lt;strong&gt;ديناميكي&lt;/strong&gt;. &lt;strong&gt;عليك فقط أن تتعلم المزيد&lt;/strong&gt; لضمان سير كل شيء بسلاسة.
 &lt;/blockquote&gt;
-&lt;h2 id="إعدادات-الطرف-الرئيسي-party-master-settings--جدول-أنواع-الأطراف-party-types"&gt;إعدادات الطرف الرئيسي (Party Master Settings) → جدول &lt;!-- raw HTML omitted --&gt;أنواع الأطراف&lt;!-- raw HTML omitted --&gt; (Party Types)&lt;a class="anchor" href="#%d8%a5%d8%b9%d8%af%d8%a7%d8%af%d8%a7%d8%aa-%d8%a7%d9%84%d8%b7%d8%b1%d9%81-%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a-party-master-settings--%d8%ac%d8%af%d9%88%d9%84-%d8%a3%d9%86%d9%88%d8%a7%d8%b9-%d8%a7%d9%84%d8%a3%d8%b7%d8%b1%d8%a7%d9%81-party-types"&gt;#&lt;/a&gt;&lt;/h2&gt;
+&lt;h2 id="إعدادات-الطرف-الرئيسي-party-master-settings--جدول-أنواع-الأطراف-party-types"&gt;إعدادات الطرف الرئيسي (Party Master Settings) → جدول &lt;strong&gt;أنواع الأطراف&lt;/strong&gt; (Party Types)&lt;a class="anchor" href="#%d8%a5%d8%b9%d8%af%d8%a7%d8%af%d8%a7%d8%aa-%d8%a7%d9%84%d8%b7%d8%b1%d9%81-%d8%a7%d9%84%d8%b1%d8%a6%d9%8a%d8%b3%d9%8a-party-master-settings--%d8%ac%d8%af%d9%88%d9%84-%d8%a3%d9%86%d9%88%d8%a7%d8%b9-%d8%a7%d9%84%d8%a3%d8%b7%d8%b1%d8%a7%d9%81-party-types"&gt;#&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;سيتم تعيين جميع أنواع الأطراف من أنواع الأطراف في ERPNext هنا.&lt;/p&gt;
 &lt;table&gt;
  &lt;thead&gt;
@@ -33,15 +33,15 @@
  &lt;/thead&gt;
  &lt;tbody&gt;
  &lt;tr&gt;
- &lt;td style="text-align: left"&gt;&lt;!-- raw HTML omitted --&gt;إلزامي (Mandatory)&lt;!-- raw HTML omitted --&gt;&lt;/td&gt;
- &lt;td style="text-align: left"&gt;يصبح &lt;!-- raw HTML omitted --&gt;الطرف الرئيسي&lt;!-- raw HTML omitted --&gt; &lt;!-- raw HTML omitted --&gt;مطلوبًا&lt;!-- raw HTML omitted --&gt; عند حفظ عميل/مورد/&amp;hellip;&lt;/td&gt;
+ &lt;td style="text-align: left"&gt;&lt;strong&gt;إلزامي (Mandatory)&lt;/strong&gt;&lt;/td&gt;
+ &lt;td style="text-align: left"&gt;يصبح &lt;strong&gt;الطرف الرئيسي&lt;/strong&gt; &lt;strong&gt;مطلوبًا&lt;/strong&gt; عند حفظ عميل/مورد/&amp;hellip;&lt;/td&gt;
  &lt;/tr&gt;
  &lt;tr&gt;
- &lt;td style="text-align: left"&gt;&lt;!-- raw HTML omitted --&gt;السماح بأطراف متعددة (Allow Multi Party)&lt;!-- raw HTML omitted --&gt;&lt;/td&gt;
- &lt;td style="text-align: left"&gt;يمكن لأكثر من عميل (أو مورد) الإشارة إلى &lt;!-- raw HTML omitted --&gt;نفس الطرف الرئيسي&lt;!-- raw HTML omitted --&gt; – يتم التمييز بينها بواسطة &lt;!-- raw HTML omitted --&gt;حقل القاعدة (Rule Field)&lt;!-- raw HTML omitted --&gt; (على سبيل المثال: &lt;code&gt;default_currency&lt;/code&gt;)&lt;/td&gt;
+ &lt;td style="text-align: left"&gt;&lt;strong&gt;السماح بأطراف متعددة (Allow Multi Party)&lt;/strong&gt;&lt;/td&gt;
+ &lt;td style="text-align: left"&gt;يمكن لأكثر من عميل (أو مورد) الإشارة إلى &lt;strong&gt;نفس الطرف الرئيسي&lt;/strong&gt; – يتم التمييز بينها بواسطة &lt;strong&gt;حقل القاعدة (Rule Field)&lt;/strong&gt; (على سبيل المثال: &lt;code&gt;default_currency&lt;/code&gt;)&lt;/td&gt;
  &lt;/tr&gt;
  &lt;/tbody&gt;
 &lt;/table&gt;
 &lt;hr&gt;
 &lt;h2 id="أنواع-مستندات-المعاملات-transaction-doctypes"&gt;أنواع مستندات المعاملات (Transaction doctypes)&lt;a class="anchor" href="#%d8%a3%d9%86%d9%88%d8%a7%d8%b9-%d9%85%d8%b3%d8%aa%d9%86%d8%af%d8%a7%d8%aa-%d8%a7%d9%84%d9%85%d8%b9%d8%a7%d9%85%d9%84%d8%a7%d8%aa-transaction-doctypes"&gt;#&lt;/a&gt;&lt;/h2&gt;
-&lt;p&gt;إعدادات الطرف الرئيسي (Party Master Settings) → جدول &lt;!-- raw HTML omitted --&gt;أنواع المستندات&lt;!-- raw HTML omitted --&gt; (Document Types)&lt;/p&gt;</description></item></channel></rss>
+&lt;p&gt;إعدادات الطرف الرئيسي (Party Master Settings) → جدول &lt;strong&gt;أنواع المستندات&lt;/strong&gt; (Document Types)&lt;/p&gt;</description></item></channel></rss>
