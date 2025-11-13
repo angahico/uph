@@ -132,7 +132,22 @@ bench --site erp.your.com install-app uph&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;The a
 &lt;li&gt;Add party_master Link field on every transactional doctype (SI, PI, SO, PO, DN, PR, PE, JE, Expense Claim)&lt;/li&gt;
 &lt;li&gt;Add party_master + is_default_for_party_master on Customer, Supplier, Employee, Shareholder&lt;/li&gt;
 &lt;li&gt;Create Party Master Settings (single) where you can toggle mandatory / multi-party rules&lt;/li&gt;
-&lt;/ol&gt;</description></item><item><title>Party Master Settings</title><link>https://sendipad.github.io/uph/en/docs/Settings/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://sendipad.github.io/uph/en/docs/Settings/</guid><description>&lt;p&gt;&lt;blockquote class="book-hint info"&gt;
+&lt;/ol&gt;</description></item><item><title>Supplier invoice you with EUR, USD and AED</title><link>https://sendipad.github.io/uph/en/example/Scenario_supplier/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://sendipad.github.io/uph/en/example/Scenario_supplier/</guid><description>&lt;blockquote class="book-hint info"&gt;
+ 
+Your supplier **Alpha Export LLC** invoices you in **EUR** and **USD**.
+&lt;/blockquote&gt;
+&lt;div class="book-steps"&gt;
+
+1. ## Party Master Settings → Party Type (Table)
+**Supplier** → **Allow Multi Party** = ✅, **Rule Field** = `default_currency` 
+2. ## Go to Party Master, Alpha Export LLC
+Create Party default is supplier → **currency** = **EUR** → **Save**
+Again Create Party again → **currency** = **USD** → **Save**
+3. ## Go to Purchase Invoice 
+→ Choose **Alpha Export USD** → **currency** = **USD** → **Submit**
+4. ## Party Account Statement 
+Balances in **EUR** &amp; **USD** side-by-side
+&lt;/div&gt;</description></item><item><title>Party Master Settings</title><link>https://sendipad.github.io/uph/en/docs/Settings/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://sendipad.github.io/uph/en/docs/Settings/</guid><description>&lt;p&gt;&lt;blockquote class="book-hint info"&gt;
 
 &lt;strong&gt; Upon installing the app &lt;/strong&gt; Most of settings will be avaliable dynamically , Just you must learn more in order to make every thing work smoothly. 
 &lt;/blockquote&gt;
