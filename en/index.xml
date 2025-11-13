@@ -192,4 +192,4 @@ All party Type from ERPNext Party Type will be set in here.&lt;/p&gt;
 Party Master Settings → table Document Types
 Add any custom doctype that has a Link or Dynamic Link to a party
 System will auto-insert party_master field and keep it in sync
-Child tables supported – set Parent Doctype (e.g. “Journal Entry Account” parent = “Journal Entry”)&lt;/p&gt;</description></item></channel></rss>
+Child tables supported – set Parent Doctype (e.g. “Journal Entry Account” parent = “Journal Entry”)&lt;/p&gt;</description></item><item><title>Introduction</title><link>https://sendipad.github.io/uph/en/docs/introduction/Introduction/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://sendipad.github.io/uph/en/docs/introduction/Introduction/</guid><description/></item></channel></rss>
