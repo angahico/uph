@@ -134,20 +134,22 @@ bench --site erp.your.com install-app uph&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;The a
 &lt;li&gt;Create Party Master Settings (single) where you can toggle mandatory / multi-party rules&lt;/li&gt;
 &lt;/ol&gt;</description></item><item><title>Supplier invoice you with EUR, USD and AED</title><link>https://sendipad.github.io/uph/en/docs/scenario/Supplier_with_multi_currency_invoices/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://sendipad.github.io/uph/en/docs/scenario/Supplier_with_multi_currency_invoices/</guid><description>&lt;blockquote class="book-hint info"&gt;
  
-Your supplier **Alpha Export LLC** invoices you in **EUR** and **USD**.
+Your supplier &lt;strong&gt;Alpha Export LLC&lt;/strong&gt; invoices you in &lt;strong&gt;EUR&lt;/strong&gt; and &lt;strong&gt;USD&lt;/strong&gt;.
 &lt;/blockquote&gt;
-&lt;div class="book-steps"&gt;
-
-1. ## Party Master Settings → Party Type (Table)
-**Supplier** → **Allow Multi Party** = ✅, **Rule Field** = `default_currency` 
+&lt;!-- raw HTML omitted --&gt;
+&lt;ol&gt;
+&lt;li&gt;
+&lt;h2 id="party-master-settings--party-type-table"&gt;Party Master Settings → Party Type (Table)&lt;a class="anchor" href="#party-master-settings--party-type-table"&gt;#&lt;/a&gt;&lt;/h2&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;&lt;!-- raw HTML omitted --&gt;Supplier&lt;!-- raw HTML omitted --&gt; → &lt;!-- raw HTML omitted --&gt;Allow Multi Party&lt;!-- raw HTML omitted --&gt; = ✅, &lt;!-- raw HTML omitted --&gt;Rule Field&lt;!-- raw HTML omitted --&gt; = &lt;code&gt;default_currency&lt;/code&gt;
 2. ## Go to Party Master, Alpha Export LLC
-Create Party default is supplier → **currency** = **EUR** → **Save**
-Again Create Party again → **currency** = **USD** → **Save**
-3. ## Go to Purchase Invoice 
-→ Choose **Alpha Export USD** → **currency** = **USD** → **Submit**
-4. ## Party Account Statement 
-Balances in **EUR** &amp; **USD** side-by-side
-&lt;/div&gt;</description></item><item><title>Party Master Settings</title><link>https://sendipad.github.io/uph/en/docs/Settings/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://sendipad.github.io/uph/en/docs/Settings/</guid><description>&lt;p&gt;&lt;blockquote class="book-hint info"&gt;
+Create Party default is supplier → &lt;!-- raw HTML omitted --&gt;currency&lt;!-- raw HTML omitted --&gt; = &lt;!-- raw HTML omitted --&gt;EUR&lt;!-- raw HTML omitted --&gt; → &lt;!-- raw HTML omitted --&gt;Save&lt;!-- raw HTML omitted --&gt;
+Again Create Party again → &lt;!-- raw HTML omitted --&gt;currency&lt;!-- raw HTML omitted --&gt; = &lt;!-- raw HTML omitted --&gt;USD&lt;!-- raw HTML omitted --&gt; → &lt;!-- raw HTML omitted --&gt;Save&lt;!-- raw HTML omitted --&gt;
+3. ## Go to Purchase Invoice
+→ Choose &lt;!-- raw HTML omitted --&gt;Alpha Export USD&lt;!-- raw HTML omitted --&gt; → &lt;!-- raw HTML omitted --&gt;currency&lt;!-- raw HTML omitted --&gt; = &lt;!-- raw HTML omitted --&gt;USD&lt;!-- raw HTML omitted --&gt; → &lt;!-- raw HTML omitted --&gt;Submit&lt;!-- raw HTML omitted --&gt;
+4. ## Party Account Statement
+Balances in &lt;!-- raw HTML omitted --&gt;EUR&lt;!-- raw HTML omitted --&gt; &amp;amp; &lt;!-- raw HTML omitted --&gt;USD&lt;!-- raw HTML omitted --&gt; side-by-side&lt;/p&gt;</description></item><item><title>Party Master Settings</title><link>https://sendipad.github.io/uph/en/docs/Settings/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://sendipad.github.io/uph/en/docs/Settings/</guid><description>&lt;p&gt;&lt;blockquote class="book-hint info"&gt;
 
 &lt;strong&gt; Upon installing the app &lt;/strong&gt; Most of settings will be avaliable dynamically , Just you must learn more in order to make every thing work smoothly. 
 &lt;/blockquote&gt;
