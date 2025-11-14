@@ -134,34 +134,6 @@ All party Type from ERPNext Party Type will be set in here.&lt;/p&gt;
 Party Master Settings → table Document Types
 Add any custom doctype that has a Link or Dynamic Link to a party
 System will auto-insert party_master field and keep it in sync
-Child tables supported – set Parent Doctype (e.g. “Journal Entry Account” parent = “Journal Entry”)&lt;/p&gt;</description></item><item><title>Party Master Settings</title><link>https://sendipad.github.io/uph/en/docs/Settings/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://sendipad.github.io/uph/en/docs/Settings/</guid><description>&lt;p&gt;&lt;blockquote class="book-hint info"&gt;
-
-&lt;strong&gt; Upon installing the app &lt;/strong&gt; Most of settings will be avaliable dynamically , Just you must learn more in order to make every thing work smoothly. 
-&lt;/blockquote&gt;
-Party Master Settings → table Party Types &lt;br&gt;
-All party Type from ERPNext Party Type will be set in here.&lt;/p&gt;
-&lt;table&gt;
- &lt;thead&gt;
- &lt;tr&gt;
- &lt;th&gt;Column&lt;/th&gt;
- &lt;th&gt;Meaning&lt;/th&gt;
- &lt;/tr&gt;
- &lt;/thead&gt;
- &lt;tbody&gt;
- &lt;tr&gt;
- &lt;td&gt;&lt;strong&gt;Mandatory&lt;/strong&gt;&lt;/td&gt;
- &lt;td&gt;Party Master becomes &lt;strong&gt;required&lt;/strong&gt; when saving a Customer/Supplier/…&lt;/td&gt;
- &lt;/tr&gt;
- &lt;tr&gt;
- &lt;td&gt;&lt;strong&gt;Allow Multi Party&lt;/strong&gt;&lt;/td&gt;
- &lt;td&gt;More than one Customer (or Supplier) can point to the &lt;strong&gt;same Party Master&lt;/strong&gt; – differentiated by the &lt;strong&gt;Rule Field&lt;/strong&gt; (e.g. &lt;code&gt;default_currency&lt;/code&gt;)&lt;/td&gt;
- &lt;/tr&gt;
- &lt;/tbody&gt;
-&lt;/table&gt;
-&lt;p&gt;8.2 Transaction doctypes
-Party Master Settings → table Document Types
-Add any custom doctype that has a Link or Dynamic Link to a party
-System will auto-insert party_master field and keep it in sync
 Child tables supported – set Parent Doctype (e.g. “Journal Entry Account” parent = “Journal Entry”)&lt;/p&gt;</description></item><item><title>Supplier invoice you with EUR, USD and AED</title><link>https://sendipad.github.io/uph/en/posts/Supplier_with_multi_currency_invoices/</link><pubDate>Wed, 02 Apr 2025 00:00:00 +0000</pubDate><guid>https://sendipad.github.io/uph/en/posts/Supplier_with_multi_currency_invoices/</guid><description>&lt;blockquote class="book-hint info"&gt;
  
 Your supplier &lt;strong&gt;Alpha Export LLC&lt;/strong&gt; invoices you in &lt;strong&gt;EUR&lt;/strong&gt; and &lt;strong&gt;USD&lt;/strong&gt;.
