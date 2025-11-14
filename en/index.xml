@@ -149,7 +149,7 @@ Child tables supported – set Parent Doctype (e.g. “Journal Entry Account” 
 &lt;h2 id="create-the-party-master-and-its-linked-parties-supplier"&gt;Create the Party Master and its Linked Parties( Supplier).&lt;a class="anchor" href="#create-the-party-master-and-its-linked-parties-supplier"&gt;#&lt;/a&gt;&lt;/h2&gt;
 &lt;p&gt;Create Alpha Export LLC Party Master,as Supplier and from action menu create Link and select Currency, with a single click you can create linked supplier with all enabled currency in your system.&lt;/p&gt;</description></item><item><title>Supplier invoice you in EUR, USD and AED</title><link>https://sendipad.github.io/uph/en/docs/usecases/supplier_multi_currency_invoices/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://sendipad.github.io/uph/en/docs/usecases/supplier_multi_currency_invoices/</guid><description>&lt;blockquote class="book-hint danger"&gt;
  
-**Case:** 
+&lt;strong&gt;Case:&lt;/strong&gt; 
 Supplier (Alpha Export LLC) invoices you in &lt;strong&gt;EUR, USD&lt;/strong&gt; and &lt;strong&gt; AED &lt;/strong&gt; &lt;br&gt;
 This guide shows how to configure a multi-currency supplier and record transactions accurately.
 &lt;/blockquote&gt;
