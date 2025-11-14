@@ -98,45 +98,4 @@ Instead of maintaining a separate master for Customer, Supplier, Employee, etc.,
  &lt;td&gt;Centralised field set, synced down to role doctypes&lt;/td&gt;
  &lt;/tr&gt;
  &lt;/tbody&gt;
-&lt;/table&gt;</description></item><item><title>Why we Built UPH</title><link>https://sendipad.github.io/uph/en/docs/why_uph/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://sendipad.github.io/uph/en/docs/why_uph/</guid><description>&lt;p&gt;Unified Party Hub (UPH)
-One master record to rule Customers, Suppliers, Employees and every other party with all its variant like currencies,subsidary..etc.&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;What is UPH?
-UPH is a single source of truth for every legal / commercial entity that ever transacts with your company.
-Instead of maintaining a separate master for Customer, Supplier, Employee, etc., you create one Party Master and link it to as many roles (Customer, Supplier, Employee, Shareholder …) as you need.&lt;/li&gt;
-&lt;li&gt;Why did we build it?&lt;/li&gt;
-&lt;/ul&gt;
-&lt;table&gt;
- &lt;thead&gt;
- &lt;tr&gt;
- &lt;th&gt;Pain in vanilla ERPNext&lt;/th&gt;
- &lt;th&gt;How UPH fixes it&lt;/th&gt;
- &lt;/tr&gt;
- &lt;/thead&gt;
- &lt;tbody&gt;
- &lt;tr&gt;
- &lt;td&gt;One real-world company = 3 masters: Customer “ABC”-Currency USD, Customer “ABC”-Currency SAR,Customer “ABC”-Currency EUR&lt;/td&gt;
- &lt;td&gt;One Party Master “ABC Corp.” linked to Customers,with all its currencies&lt;/td&gt;
- &lt;/tr&gt;
- &lt;tr&gt;
- &lt;td&gt;One real-world company = 3 masters: Customer “ABC”, Supplier “ABC”, Employee “John”&lt;/td&gt;
- &lt;td&gt;One Party Master “ABC Corp.” linked to Customer, Supplier, Employee roles&lt;/td&gt;
- &lt;/tr&gt;
- &lt;tr&gt;
- &lt;td&gt;Changing address / tax-id must be done in N places&lt;/td&gt;
- &lt;td&gt;Edit once in Party Master – changes cascade automatically&lt;/td&gt;
- &lt;/tr&gt;
- &lt;tr&gt;
- &lt;td&gt;No tree view for parties&lt;/td&gt;
- &lt;td&gt;Native Nested-Set (lft/rgt) tree – groups, divisions, subsidiaries&lt;/td&gt;
- &lt;/tr&gt;
- &lt;tr&gt;
- &lt;td&gt;No easy way to see “all balances for one real party”&lt;/td&gt;
- &lt;td&gt;Every GL entry is tagged with Party Master – one click statement&lt;/td&gt;
- &lt;/tr&gt;
- &lt;tr&gt;
- &lt;td&gt;Duplicated custom fields on every party doctype&lt;/td&gt;
- &lt;td&gt;Centralised field set, synced down to role doctypes&lt;/td&gt;
- &lt;/tr&gt;
- &lt;/tbody&gt;
 &lt;/table&gt;</description></item></channel></rss>
