@@ -1,0 +1,287 @@
+<!doctype html><html lang=en dir=ltr><head><meta charset=UTF-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=description content='Data Quality Rules# Overview# The Data Quality Rule system is a flexible, configurable deduplication engine that prevents duplicate records in your Frappe/ERPNext application. It uses a weighted scoring system to identify potential duplicates based on multiple criteria.
+Core Concepts# Rule Structure# Document Type: Which DocType to monitor (e.g., Party Master, Customer, Supplier) Trigger: When to check (On Save, On Submit) Action: What to do when duplicates are found (Warn, Block) Threshold Score: Minimum score to trigger the action Conditions: List of field comparisons with weights Condition Types# Type Behavior Score Calculation Exact Match Values must be identical Full weight if match Date Range Dates within X days Full weight if within window Fuzzy Match Similar text (normalized) Weight × Similarity % Scoring Formula# Total Score = Σ (Score from each condition) If Total Score ≥ Threshold → Trigger Action Scenario Examples Scenario 1: Basic Party Name Deduplication Goal: Warn users when creating parties with similar names yaml Rule Name: Party Name Similarity Check Document Type: Party Master Trigger: On Save Action: Warn Threshold Score: 80 Conditions: - Field: normalized_party_name Check Type: Fuzzy Match Weight: 100 Minimum Similarity: 85% How it works: User creates "Acme Corporation" System finds existing "Acme Corp" Similarity: 90% Score: 100 × 0.90 = 90 ≥ 80 ✅ Result: Warning shown Scenario 2: Strict Tax ID Validation Goal: Block creation of parties with duplicate Tax IDs yaml Rule Name: Tax ID Duplicate Block Document Type: Party Master Trigger: On Save Action: Block Threshold Score: 100 Conditions: - Field: tax_id Check Type: Exact Match Weight: 100 How it works: User creates party with Tax ID "123-456-789" System finds exact match Score: 100 ≥ 100 ✅ Result: Save blocked with error Scenario 3: Multi-Field Composite Check Goal: Detect duplicates using name + mobile combination yaml Rule Name: Name & Mobile Duplicate Check Document Type: Party Master Trigger: On Save Action: Warn Threshold Score: 150 Conditions: - normalized_party_name (Fuzzy, weight=100, min_sim=80%) - mobile_no (Exact, weight=100) Examples: Scenario	Name Match	Mobile Match	Total Score	Result Same name, same mobile	95 (fuzzy)	100 (exact)	195	⚠️ Warn Similar name, different mobile	90 (fuzzy)	0	90	✅ Pass Different name, same mobile	0	100 (exact)	100	✅ Pass Similar name, same mobile	85 (fuzzy)	100 (exact)	185	⚠️ Warn Scenario 4: Tiered Validation (Warn → Block) Goal: Warn at low confidence, block at high confidence yaml Rule 1: Possible Duplicate Warning Threshold: 120 Action: Warn Conditions: name(100) + mobile(50) + email(50) Rule 2: Definite Duplicate Block Threshold: 180 Action: Block Conditions: name(100) + mobile(50) + email(50) Performance Optimization Both rules check same fields → Candidates fetched once (cached!) System evaluates both scores, Block takes priority over Warn Scenario 5: Date Range for Event Deduplication Goal: Prevent booking same venue on overlapping dates yaml Rule Name: Event Date Overlap Check Document Type: Event Booking Trigger: On Save Action: Block Threshold Score: 150 Conditions: - venue_name (Exact, weight=100) - event_date (Date Range, window_days=3, weight=100) How it works: User books "Grand Hall" for 2024-12-25 System finds existing booking for 2024-12-24 Date diff: 1 day ≤ 3 days window Score: 100 (venue) + 100 (date) = 200 ≥ 150 ✅ Result: Booking blocked Scenario 6: Conditional Rules (filter_condition) Goal: Apply stricter rules to companies, lenient for individuals yaml Rule 1: Individual Party Check Filter: doc.type == "Individual" Threshold: 120 Action: Warn Conditions: name(100) + mobile(50) Rule 2: Company Party Check Filter: doc.type == "Company" Threshold: 180 Action: Block Conditions: name(100) + tax_id(100) + business_reg(100) How it works: Individual creation → Rule 1 applies, lenient warning Company creation → Rule 2 applies, strict blocking Scenario 7: High-Value Transaction Monitoring Goal: Only check duplicates for large invoices yaml Rule Name: High-Value Invoice Duplicate Check Document Type: Sales Invoice Trigger: On Submit Action: Block Threshold Score: 150 Filter Condition: doc.grand_total > 10000 Conditions: - customer (Exact, weight=100) - posting_date (Date Range, window=7, weight=50) - grand_total (Exact, weight=100) How it works: Invoice for $5,000 → Rule skipped (filter_condition False) Invoice for $15,000 → Rule applies Best Practices 1. Start with Warnings Always use Action: Warn initially to gather data, then switch to Block after tuning. 2. Use normalized_party_name For Party Master, always use normalized_party_name instead of party_name for better fuzzy matching. 3. Set Realistic Thresholds Strict: 80-90% of total weight Balanced: 60-75% of total weight Lenient: 40-60% of total weight 4. Layer Your Rules Use multiple rules with different thresholds: Low threshold → Warn High threshold → Block 5. Use Bypass Roles Add bypass roles for administrators or data migration users. Performance Optimization Automatic Optimization The system automatically optimizes when multiple rules check the same fields: Before: 5 rules × 1 query each = 5 database queries After: 5 rules, same fields = 1 cached query Result: Up to 80% reduction in database load! 🚀 Field Reference Data Quality Rule (Parent) Field	Type	Description rule_name	Data	Unique name for the rule document_type	Link	Target DocType to monitor trigger	Select	When to check (On Save/On Submit) action	Select	What to do (Warn/Block) threshold_score	Float	Minimum score to trigger action enabled	Check	Enable/disable this rule filter_condition	Code	Optional Python expression to filter documents bypass_roles	Table	Roles that can bypass this rule conditions	Table	List of field comparison conditions Data Quality Rule Condition (Child) Field	Type	Depends On	Description field	Autocomplete	-	Field to check for duplicates check_type	Select	-	Exact Match / Fuzzy Match / Date Range weight	Float	-	Importance/contribution of this condition minimum_similarity	Percent	Fuzzy Match	Minimum similarity % (default: 80%) window_days	Int	Date Range	Allowed difference in days API Reference Backend Functions python # Normalize text for fuzzy matching from uph.party.controllers.mdm import normalize_text normalized = normalize_text("Café Société") # Returns: "cafe societe" python # Manual validation from uph.party.controllers.mdm import validate_document_quality doc = frappe.get_doc("Party Master", "PM-0001") validate_document_quality(doc, "validate") Bulk Update Script Update existing records with normalized names: python from uph.party.controllers.mdm import normalize_text parties = frappe.get_all("Party Master", fields=["name", "party_name"]) for p in parties: if p.party_name: norm = normalize_text(p.party_name) frappe.db.set_value( "Party Master", p.name, "normalized_party_name", norm, update_modified=False ) frappe.db.commit() print(f"Updated {len(parties)} records.") Troubleshooting Rules Not Triggering Check these items Rule enabled: Ensure enabled = 1 Correct trigger: Match trigger (On Save/On Submit) with your action Filter condition: Check if filter_condition is excluding your document Bypass roles: Verify your user doesn&#39;t have a bypass role Threshold too high: Lower the threshold temporarily for testing Performance Issues Optimization tips Add filter conditions: Skip unnecessary checks Use exact match first: Put exact match conditions before fuzzy Limit fuzzy fields: Only use fuzzy match on critical fields Reduce candidate pool: Use exact/date range to narrow candidates Check database indexes: Ensure indexed fields are used in conditions False Positives Tuning recommendations Increase threshold: Require higher confidence Increase minimum_similarity: For fuzzy matches, raise from 80% to 85-90% Add more conditions: Combine multiple fields for better accuracy Use filter conditions: Apply rules selectively Adjust weights: Increase weight of critical fields Migration Guide From Legacy System If migrating from a custom deduplication system: Identify existing rules: Document current logic Create corresponding Data Quality Rules: Map to new structure Test with Action: Warn: Gather data before blocking Tune thresholds: Based on real-world matches Switch to Block: Once confident in accuracy Remove old code: Clean up legacy validation Adding New DocTypes To enable for a new DocType: Add normalized_* fields (if using fuzzy match) Create Data Quality Rules via UI Test thoroughly with sample data Monitor for false positives/negatives Adjust weights and thresholds as needed License Copyright (c) 2024, Abdo Ruzaqi and contributors'><meta name=theme-color media="(prefers-color-scheme: light)" content="#ffffff"><meta name=theme-color media="(prefers-color-scheme: dark)" content="#343a40"><meta name=color-scheme content="light dark"><meta property="og:url" content="https://sendipad.github.io/uph/en/docs/introduction/Data_Quality_Rule/Data_Quality_Rule/"><meta property="og:site_name" content="Unified Party Hub"><meta property="og:title" content="Data Quality Rules"><meta property="og:description" content='Data Quality Rules# Overview# The Data Quality Rule system is a flexible, configurable deduplication engine that prevents duplicate records in your Frappe/ERPNext application. It uses a weighted scoring system to identify potential duplicates based on multiple criteria.
+Core Concepts# Rule Structure# Document Type: Which DocType to monitor (e.g., Party Master, Customer, Supplier) Trigger: When to check (On Save, On Submit) Action: What to do when duplicates are found (Warn, Block) Threshold Score: Minimum score to trigger the action Conditions: List of field comparisons with weights Condition Types# Type Behavior Score Calculation Exact Match Values must be identical Full weight if match Date Range Dates within X days Full weight if within window Fuzzy Match Similar text (normalized) Weight × Similarity % Scoring Formula# Total Score = Σ (Score from each condition) If Total Score ≥ Threshold → Trigger Action Scenario Examples Scenario 1: Basic Party Name Deduplication Goal: Warn users when creating parties with similar names yaml Rule Name: Party Name Similarity Check Document Type: Party Master Trigger: On Save Action: Warn Threshold Score: 80 Conditions: - Field: normalized_party_name Check Type: Fuzzy Match Weight: 100 Minimum Similarity: 85% How it works: User creates "Acme Corporation" System finds existing "Acme Corp" Similarity: 90% Score: 100 × 0.90 = 90 ≥ 80 ✅ Result: Warning shown Scenario 2: Strict Tax ID Validation Goal: Block creation of parties with duplicate Tax IDs yaml Rule Name: Tax ID Duplicate Block Document Type: Party Master Trigger: On Save Action: Block Threshold Score: 100 Conditions: - Field: tax_id Check Type: Exact Match Weight: 100 How it works: User creates party with Tax ID "123-456-789" System finds exact match Score: 100 ≥ 100 ✅ Result: Save blocked with error Scenario 3: Multi-Field Composite Check Goal: Detect duplicates using name + mobile combination yaml Rule Name: Name & Mobile Duplicate Check Document Type: Party Master Trigger: On Save Action: Warn Threshold Score: 150 Conditions: - normalized_party_name (Fuzzy, weight=100, min_sim=80%) - mobile_no (Exact, weight=100) Examples: Scenario	Name Match	Mobile Match	Total Score	Result Same name, same mobile	95 (fuzzy)	100 (exact)	195	⚠️ Warn Similar name, different mobile	90 (fuzzy)	0	90	✅ Pass Different name, same mobile	0	100 (exact)	100	✅ Pass Similar name, same mobile	85 (fuzzy)	100 (exact)	185	⚠️ Warn Scenario 4: Tiered Validation (Warn → Block) Goal: Warn at low confidence, block at high confidence yaml Rule 1: Possible Duplicate Warning Threshold: 120 Action: Warn Conditions: name(100) + mobile(50) + email(50) Rule 2: Definite Duplicate Block Threshold: 180 Action: Block Conditions: name(100) + mobile(50) + email(50) Performance Optimization Both rules check same fields → Candidates fetched once (cached!) System evaluates both scores, Block takes priority over Warn Scenario 5: Date Range for Event Deduplication Goal: Prevent booking same venue on overlapping dates yaml Rule Name: Event Date Overlap Check Document Type: Event Booking Trigger: On Save Action: Block Threshold Score: 150 Conditions: - venue_name (Exact, weight=100) - event_date (Date Range, window_days=3, weight=100) How it works: User books "Grand Hall" for 2024-12-25 System finds existing booking for 2024-12-24 Date diff: 1 day ≤ 3 days window Score: 100 (venue) + 100 (date) = 200 ≥ 150 ✅ Result: Booking blocked Scenario 6: Conditional Rules (filter_condition) Goal: Apply stricter rules to companies, lenient for individuals yaml Rule 1: Individual Party Check Filter: doc.type == "Individual" Threshold: 120 Action: Warn Conditions: name(100) + mobile(50) Rule 2: Company Party Check Filter: doc.type == "Company" Threshold: 180 Action: Block Conditions: name(100) + tax_id(100) + business_reg(100) How it works: Individual creation → Rule 1 applies, lenient warning Company creation → Rule 2 applies, strict blocking Scenario 7: High-Value Transaction Monitoring Goal: Only check duplicates for large invoices yaml Rule Name: High-Value Invoice Duplicate Check Document Type: Sales Invoice Trigger: On Submit Action: Block Threshold Score: 150 Filter Condition: doc.grand_total > 10000 Conditions: - customer (Exact, weight=100) - posting_date (Date Range, window=7, weight=50) - grand_total (Exact, weight=100) How it works: Invoice for $5,000 → Rule skipped (filter_condition False) Invoice for $15,000 → Rule applies Best Practices 1. Start with Warnings Always use Action: Warn initially to gather data, then switch to Block after tuning. 2. Use normalized_party_name For Party Master, always use normalized_party_name instead of party_name for better fuzzy matching. 3. Set Realistic Thresholds Strict: 80-90% of total weight Balanced: 60-75% of total weight Lenient: 40-60% of total weight 4. Layer Your Rules Use multiple rules with different thresholds: Low threshold → Warn High threshold → Block 5. Use Bypass Roles Add bypass roles for administrators or data migration users. Performance Optimization Automatic Optimization The system automatically optimizes when multiple rules check the same fields: Before: 5 rules × 1 query each = 5 database queries After: 5 rules, same fields = 1 cached query Result: Up to 80% reduction in database load! 🚀 Field Reference Data Quality Rule (Parent) Field	Type	Description rule_name	Data	Unique name for the rule document_type	Link	Target DocType to monitor trigger	Select	When to check (On Save/On Submit) action	Select	What to do (Warn/Block) threshold_score	Float	Minimum score to trigger action enabled	Check	Enable/disable this rule filter_condition	Code	Optional Python expression to filter documents bypass_roles	Table	Roles that can bypass this rule conditions	Table	List of field comparison conditions Data Quality Rule Condition (Child) Field	Type	Depends On	Description field	Autocomplete	-	Field to check for duplicates check_type	Select	-	Exact Match / Fuzzy Match / Date Range weight	Float	-	Importance/contribution of this condition minimum_similarity	Percent	Fuzzy Match	Minimum similarity % (default: 80%) window_days	Int	Date Range	Allowed difference in days API Reference Backend Functions python # Normalize text for fuzzy matching from uph.party.controllers.mdm import normalize_text normalized = normalize_text("Café Société") # Returns: "cafe societe" python # Manual validation from uph.party.controllers.mdm import validate_document_quality doc = frappe.get_doc("Party Master", "PM-0001") validate_document_quality(doc, "validate") Bulk Update Script Update existing records with normalized names: python from uph.party.controllers.mdm import normalize_text parties = frappe.get_all("Party Master", fields=["name", "party_name"]) for p in parties: if p.party_name: norm = normalize_text(p.party_name) frappe.db.set_value( "Party Master", p.name, "normalized_party_name", norm, update_modified=False ) frappe.db.commit() print(f"Updated {len(parties)} records.") Troubleshooting Rules Not Triggering Check these items Rule enabled: Ensure enabled = 1 Correct trigger: Match trigger (On Save/On Submit) with your action Filter condition: Check if filter_condition is excluding your document Bypass roles: Verify your user doesn&#39;t have a bypass role Threshold too high: Lower the threshold temporarily for testing Performance Issues Optimization tips Add filter conditions: Skip unnecessary checks Use exact match first: Put exact match conditions before fuzzy Limit fuzzy fields: Only use fuzzy match on critical fields Reduce candidate pool: Use exact/date range to narrow candidates Check database indexes: Ensure indexed fields are used in conditions False Positives Tuning recommendations Increase threshold: Require higher confidence Increase minimum_similarity: For fuzzy matches, raise from 80% to 85-90% Add more conditions: Combine multiple fields for better accuracy Use filter conditions: Apply rules selectively Adjust weights: Increase weight of critical fields Migration Guide From Legacy System If migrating from a custom deduplication system: Identify existing rules: Document current logic Create corresponding Data Quality Rules: Map to new structure Test with Action: Warn: Gather data before blocking Tune thresholds: Based on real-world matches Switch to Block: Once confident in accuracy Remove old code: Clean up legacy validation Adding New DocTypes To enable for a new DocType: Add normalized_* fields (if using fuzzy match) Create Data Quality Rules via UI Test thoroughly with sample data Monitor for false positives/negatives Adjust weights and thresholds as needed License Copyright (c) 2024, Abdo Ruzaqi and contributors'><meta property="og:locale" content="en"><meta property="og:type" content="article"><meta property="article:section" content="docs"><meta property="article:modified_time" content="2025-11-23T22:04:48+03:00"><meta itemprop=name content="Data Quality Rules"><meta itemprop=description content='Data Quality Rules# Overview# The Data Quality Rule system is a flexible, configurable deduplication engine that prevents duplicate records in your Frappe/ERPNext application. It uses a weighted scoring system to identify potential duplicates based on multiple criteria.
+Core Concepts# Rule Structure# Document Type: Which DocType to monitor (e.g., Party Master, Customer, Supplier) Trigger: When to check (On Save, On Submit) Action: What to do when duplicates are found (Warn, Block) Threshold Score: Minimum score to trigger the action Conditions: List of field comparisons with weights Condition Types# Type Behavior Score Calculation Exact Match Values must be identical Full weight if match Date Range Dates within X days Full weight if within window Fuzzy Match Similar text (normalized) Weight × Similarity % Scoring Formula# Total Score = Σ (Score from each condition) If Total Score ≥ Threshold → Trigger Action Scenario Examples Scenario 1: Basic Party Name Deduplication Goal: Warn users when creating parties with similar names yaml Rule Name: Party Name Similarity Check Document Type: Party Master Trigger: On Save Action: Warn Threshold Score: 80 Conditions: - Field: normalized_party_name Check Type: Fuzzy Match Weight: 100 Minimum Similarity: 85% How it works: User creates "Acme Corporation" System finds existing "Acme Corp" Similarity: 90% Score: 100 × 0.90 = 90 ≥ 80 ✅ Result: Warning shown Scenario 2: Strict Tax ID Validation Goal: Block creation of parties with duplicate Tax IDs yaml Rule Name: Tax ID Duplicate Block Document Type: Party Master Trigger: On Save Action: Block Threshold Score: 100 Conditions: - Field: tax_id Check Type: Exact Match Weight: 100 How it works: User creates party with Tax ID "123-456-789" System finds exact match Score: 100 ≥ 100 ✅ Result: Save blocked with error Scenario 3: Multi-Field Composite Check Goal: Detect duplicates using name + mobile combination yaml Rule Name: Name & Mobile Duplicate Check Document Type: Party Master Trigger: On Save Action: Warn Threshold Score: 150 Conditions: - normalized_party_name (Fuzzy, weight=100, min_sim=80%) - mobile_no (Exact, weight=100) Examples: Scenario	Name Match	Mobile Match	Total Score	Result Same name, same mobile	95 (fuzzy)	100 (exact)	195	⚠️ Warn Similar name, different mobile	90 (fuzzy)	0	90	✅ Pass Different name, same mobile	0	100 (exact)	100	✅ Pass Similar name, same mobile	85 (fuzzy)	100 (exact)	185	⚠️ Warn Scenario 4: Tiered Validation (Warn → Block) Goal: Warn at low confidence, block at high confidence yaml Rule 1: Possible Duplicate Warning Threshold: 120 Action: Warn Conditions: name(100) + mobile(50) + email(50) Rule 2: Definite Duplicate Block Threshold: 180 Action: Block Conditions: name(100) + mobile(50) + email(50) Performance Optimization Both rules check same fields → Candidates fetched once (cached!) System evaluates both scores, Block takes priority over Warn Scenario 5: Date Range for Event Deduplication Goal: Prevent booking same venue on overlapping dates yaml Rule Name: Event Date Overlap Check Document Type: Event Booking Trigger: On Save Action: Block Threshold Score: 150 Conditions: - venue_name (Exact, weight=100) - event_date (Date Range, window_days=3, weight=100) How it works: User books "Grand Hall" for 2024-12-25 System finds existing booking for 2024-12-24 Date diff: 1 day ≤ 3 days window Score: 100 (venue) + 100 (date) = 200 ≥ 150 ✅ Result: Booking blocked Scenario 6: Conditional Rules (filter_condition) Goal: Apply stricter rules to companies, lenient for individuals yaml Rule 1: Individual Party Check Filter: doc.type == "Individual" Threshold: 120 Action: Warn Conditions: name(100) + mobile(50) Rule 2: Company Party Check Filter: doc.type == "Company" Threshold: 180 Action: Block Conditions: name(100) + tax_id(100) + business_reg(100) How it works: Individual creation → Rule 1 applies, lenient warning Company creation → Rule 2 applies, strict blocking Scenario 7: High-Value Transaction Monitoring Goal: Only check duplicates for large invoices yaml Rule Name: High-Value Invoice Duplicate Check Document Type: Sales Invoice Trigger: On Submit Action: Block Threshold Score: 150 Filter Condition: doc.grand_total > 10000 Conditions: - customer (Exact, weight=100) - posting_date (Date Range, window=7, weight=50) - grand_total (Exact, weight=100) How it works: Invoice for $5,000 → Rule skipped (filter_condition False) Invoice for $15,000 → Rule applies Best Practices 1. Start with Warnings Always use Action: Warn initially to gather data, then switch to Block after tuning. 2. Use normalized_party_name For Party Master, always use normalized_party_name instead of party_name for better fuzzy matching. 3. Set Realistic Thresholds Strict: 80-90% of total weight Balanced: 60-75% of total weight Lenient: 40-60% of total weight 4. Layer Your Rules Use multiple rules with different thresholds: Low threshold → Warn High threshold → Block 5. Use Bypass Roles Add bypass roles for administrators or data migration users. Performance Optimization Automatic Optimization The system automatically optimizes when multiple rules check the same fields: Before: 5 rules × 1 query each = 5 database queries After: 5 rules, same fields = 1 cached query Result: Up to 80% reduction in database load! 🚀 Field Reference Data Quality Rule (Parent) Field	Type	Description rule_name	Data	Unique name for the rule document_type	Link	Target DocType to monitor trigger	Select	When to check (On Save/On Submit) action	Select	What to do (Warn/Block) threshold_score	Float	Minimum score to trigger action enabled	Check	Enable/disable this rule filter_condition	Code	Optional Python expression to filter documents bypass_roles	Table	Roles that can bypass this rule conditions	Table	List of field comparison conditions Data Quality Rule Condition (Child) Field	Type	Depends On	Description field	Autocomplete	-	Field to check for duplicates check_type	Select	-	Exact Match / Fuzzy Match / Date Range weight	Float	-	Importance/contribution of this condition minimum_similarity	Percent	Fuzzy Match	Minimum similarity % (default: 80%) window_days	Int	Date Range	Allowed difference in days API Reference Backend Functions python # Normalize text for fuzzy matching from uph.party.controllers.mdm import normalize_text normalized = normalize_text("Café Société") # Returns: "cafe societe" python # Manual validation from uph.party.controllers.mdm import validate_document_quality doc = frappe.get_doc("Party Master", "PM-0001") validate_document_quality(doc, "validate") Bulk Update Script Update existing records with normalized names: python from uph.party.controllers.mdm import normalize_text parties = frappe.get_all("Party Master", fields=["name", "party_name"]) for p in parties: if p.party_name: norm = normalize_text(p.party_name) frappe.db.set_value( "Party Master", p.name, "normalized_party_name", norm, update_modified=False ) frappe.db.commit() print(f"Updated {len(parties)} records.") Troubleshooting Rules Not Triggering Check these items Rule enabled: Ensure enabled = 1 Correct trigger: Match trigger (On Save/On Submit) with your action Filter condition: Check if filter_condition is excluding your document Bypass roles: Verify your user doesn&#39;t have a bypass role Threshold too high: Lower the threshold temporarily for testing Performance Issues Optimization tips Add filter conditions: Skip unnecessary checks Use exact match first: Put exact match conditions before fuzzy Limit fuzzy fields: Only use fuzzy match on critical fields Reduce candidate pool: Use exact/date range to narrow candidates Check database indexes: Ensure indexed fields are used in conditions False Positives Tuning recommendations Increase threshold: Require higher confidence Increase minimum_similarity: For fuzzy matches, raise from 80% to 85-90% Add more conditions: Combine multiple fields for better accuracy Use filter conditions: Apply rules selectively Adjust weights: Increase weight of critical fields Migration Guide From Legacy System If migrating from a custom deduplication system: Identify existing rules: Document current logic Create corresponding Data Quality Rules: Map to new structure Test with Action: Warn: Gather data before blocking Tune thresholds: Based on real-world matches Switch to Block: Once confident in accuracy Remove old code: Clean up legacy validation Adding New DocTypes To enable for a new DocType: Add normalized_* fields (if using fuzzy match) Create Data Quality Rules via UI Test thoroughly with sample data Monitor for false positives/negatives Adjust weights and thresholds as needed License Copyright (c) 2024, Abdo Ruzaqi and contributors'><meta itemprop=dateModified content="2025-11-23T22:04:48+03:00"><meta itemprop=wordCount content="1238"><title>Data Quality Rules | Unified Party Hub</title><link rel=icon href=/uph/favicon.png><link rel=manifest href=/uph/manifest.json><link rel=canonical href=https://sendipad.github.io/uph/en/docs/introduction/Data_Quality_Rule/Data_Quality_Rule/><link rel=stylesheet href=/uph/book.min.cc2c524ed250aac81b23d1f4af87344917b325208841feca0968fe450f570575.css integrity="sha256-zCxSTtJQqsgbI9H0r4c0SRezJSCIQf7KCWj+RQ9XBXU=" crossorigin=anonymous><script defer src=/uph/fuse.min.js></script><script defer src=/uph/en.search.min.fe4ea3c78ef063411797ce0d69be7e1c3b8483e4c2f03d6c98ab07948b3e3b61.js integrity="sha256-/k6jx47wY0EXl84Nab5+HDuEg+TC8D1smKsHlIs+O2E=" crossorigin=anonymous></script></head><body dir=ltr class="book-kind-page book-type-docs"><input type=checkbox class="hidden toggle" id=menu-control>
+<input type=checkbox class="hidden toggle" id=toc-control><main class="container flex"><aside class=book-menu><div class=book-menu-content><nav class=custom-sidebar-menu><h2 class=book-brand><a class="flex align-center" href=/uph/en/><img src=/uph/uph-logo.png alt=Logo><span>Unified Party Hub</span></a></h2><div class="book-search hidden"><input id=book-search-input type=text placeholder=Search aria-label=Search maxlength=64 data-hotkeys=s/><div class="book-search-spinner hidden"></div><ul id=book-search-results></ul></div><script>document.querySelector(".book-search").classList.remove("hidden")</script><ul class=book-languages><li><input type=checkbox id=languages class=toggle>
+<label for=languages class=flex><a role=button><img src=/uph/icons/translate.svg class=book-icon alt=Languages>
+English
+</a><img src=/uph/icons/chevron-right.svg class=book-icon alt=Expand></label><ul><li><a href=/uph/ar/ class="flex flex-auto">العربية</a></li></ul></li></ul><div class=docs-tree><ul><li class=book-section-flat><a href=/uph/en/docs/introduction/>Introduction</a><ul><li><a href=/uph/en/docs/introduction/Data_Quality_Rule/Data_Quality_Rule/ class=active>Data Quality Rules</a></li><li><a href=/uph/en/docs/introduction/Installation/>Installation</a></li><li><a href=/uph/en/docs/introduction/Settings/>Party Master Settings</a></li></ul></li><li><input type=checkbox id=section-b3939032cdeb2b5d92af7407a8eeea5a class=toggle>
+<label for=section-b3939032cdeb2b5d92af7407a8eeea5a class=flex><a role=button>Advanced</a>
+<img src=/uph/icons/chevron-right.svg class=book-icon alt=Expand></label><ul><li><a href=/uph/en/docs/Advanced/Architecture_Deep-Dive/>Architecture Deep-Dive</a></li><li><a href=/uph/en/docs/Advanced/why_we_built_uph/>Why we Built UPH</a></li></ul></li><li><input type=checkbox id=section-5e0571af0f298443b7affcd389a10b64 class=toggle>
+<label for=section-5e0571af0f298443b7affcd389a10b64 class=flex><a role=button>Use Cases</a>
+<img src=/uph/icons/chevron-right.svg class=book-icon alt=Expand></label><ul><li><a href=/uph/en/docs/usecases/supplier_multi_currency_invoices/>Supplier invoice you in EUR, USD and AED</a></li><li><a href=/uph/en/docs/usecases/integrate_party_master_on_production_site_with_more_than_1000_customers/>Migrate 1,000+ Customers to Party Master (with Multi-Currency Support)</a></li></ul></li></ul></div><div class=custom-links-wrapper><ul class=custom-links><li class=static-text>Learn Section</li><li><a href=/uph/en/posts/>Learn by Use Cases</a></li><li><a href=/uph/en/showcases/>Showcases</a></li><li><a href=https://github.com/Sendipad/uph/ target=_blank>GitHub</a></li></ul></div></nav></div></aside><div class=book-page><header class="book-header hidden"><div class="flex align-center justify-between"><label for=menu-control><img src=/uph/icons/menu.svg class=book-icon alt=Menu></label><h3>Data Quality Rules</h3><label for=toc-control><img src=/uph/icons/toc.svg class=book-icon alt="Table of Contents"></label></div><aside class=hidden><nav id=TableOfContents><ul><li><a href=#data-quality-rules>Data Quality Rules</a><ul><li><a href=#overview>Overview</a></li><li><a href=#core-concepts>Core Concepts</a><ul><li><a href=#rule-structure>Rule Structure</a></li><li><a href=#condition-types>Condition Types</a></li><li><a href=#scoring-formula>Scoring Formula</a></li></ul></li></ul></li></ul></nav></aside></header><article class="markdown book-article"><h1 id=data-quality-rules>Data Quality Rules<a class=anchor href=#data-quality-rules>#</a></h1><h2 id=overview>Overview<a class=anchor href=#overview>#</a></h2><p>The <strong>Data Quality Rule</strong> system is a flexible, configurable deduplication engine that prevents duplicate records in your Frappe/ERPNext application. It uses a weighted scoring system to identify potential duplicates based on multiple criteria.</p><hr><h2 id=core-concepts>Core Concepts<a class=anchor href=#core-concepts>#</a></h2><h3 id=rule-structure>Rule Structure<a class=anchor href=#rule-structure>#</a></h3><ul><li><strong>Document Type</strong>: Which DocType to monitor (e.g., Party Master, Customer, Supplier)</li><li><strong>Trigger</strong>: When to check (On Save, On Submit)</li><li><strong>Action</strong>: What to do when duplicates are found (Warn, Block)</li><li><strong>Threshold Score</strong>: Minimum score to trigger the action</li><li><strong>Conditions</strong>: List of field comparisons with weights</li></ul><h3 id=condition-types>Condition Types<a class=anchor href=#condition-types>#</a></h3><table><thead><tr><th>Type</th><th>Behavior</th><th>Score Calculation</th></tr></thead><tbody><tr><td><strong>Exact Match</strong></td><td>Values must be identical</td><td>Full weight if match</td></tr><tr><td><strong>Date Range</strong></td><td>Dates within X days</td><td>Full weight if within window</td></tr><tr><td><strong>Fuzzy Match</strong></td><td>Similar text (normalized)</td><td>Weight × Similarity %</td></tr></tbody></table><h3 id=scoring-formula>Scoring Formula<a class=anchor href=#scoring-formula>#</a></h3><div class=highlight><pre tabindex=0 style=color:#e2e4e5;background-color:#282a36;-moz-tab-size:4;-o-tab-size:4;tab-size:4><code class=language-text data-lang=text><span style=display:flex><span>Total Score = Σ (Score from each condition)
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>If Total Score ≥ Threshold → Trigger Action
+</span></span><span style=display:flex><span>Scenario Examples
+</span></span><span style=display:flex><span>Scenario 1: Basic Party Name Deduplication
+</span></span><span style=display:flex><span>Goal: Warn users when creating parties with similar names
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>yaml
+</span></span><span style=display:flex><span>Rule Name: Party Name Similarity Check
+</span></span><span style=display:flex><span>Document Type: Party Master
+</span></span><span style=display:flex><span>Trigger: On Save
+</span></span><span style=display:flex><span>Action: Warn
+</span></span><span style=display:flex><span>Threshold Score: 80
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>Conditions:
+</span></span><span style=display:flex><span>  - Field: normalized_party_name
+</span></span><span style=display:flex><span>    Check Type: Fuzzy Match
+</span></span><span style=display:flex><span>    Weight: 100
+</span></span><span style=display:flex><span>    Minimum Similarity: 85%
+</span></span><span style=display:flex><span>How it works:
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>User creates &#34;Acme Corporation&#34;
+</span></span><span style=display:flex><span>System finds existing &#34;Acme Corp&#34;
+</span></span><span style=display:flex><span>Similarity: 90%
+</span></span><span style=display:flex><span>Score: 100 × 0.90 = 90 ≥ 80 ✅
+</span></span><span style=display:flex><span>Result: Warning shown
+</span></span><span style=display:flex><span>Scenario 2: Strict Tax ID Validation
+</span></span><span style=display:flex><span>Goal: Block creation of parties with duplicate Tax IDs
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>yaml
+</span></span><span style=display:flex><span>Rule Name: Tax ID Duplicate Block
+</span></span><span style=display:flex><span>Document Type: Party Master
+</span></span><span style=display:flex><span>Trigger: On Save
+</span></span><span style=display:flex><span>Action: Block
+</span></span><span style=display:flex><span>Threshold Score: 100
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>Conditions:
+</span></span><span style=display:flex><span>  - Field: tax_id
+</span></span><span style=display:flex><span>    Check Type: Exact Match
+</span></span><span style=display:flex><span>    Weight: 100
+</span></span><span style=display:flex><span>How it works:
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>User creates party with Tax ID &#34;123-456-789&#34;
+</span></span><span style=display:flex><span>System finds exact match
+</span></span><span style=display:flex><span>Score: 100 ≥ 100 ✅
+</span></span><span style=display:flex><span>Result: Save blocked with error
+</span></span><span style=display:flex><span>Scenario 3: Multi-Field Composite Check
+</span></span><span style=display:flex><span>Goal: Detect duplicates using name + mobile combination
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>yaml
+</span></span><span style=display:flex><span>Rule Name: Name &amp; Mobile Duplicate Check
+</span></span><span style=display:flex><span>Document Type: Party Master
+</span></span><span style=display:flex><span>Trigger: On Save
+</span></span><span style=display:flex><span>Action: Warn
+</span></span><span style=display:flex><span>Threshold Score: 150
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>Conditions:
+</span></span><span style=display:flex><span>  - normalized_party_name (Fuzzy, weight=100, min_sim=80%)
+</span></span><span style=display:flex><span>  - mobile_no (Exact, weight=100)
+</span></span><span style=display:flex><span>Examples:
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>Scenario	Name Match	Mobile Match	Total Score	Result
+</span></span><span style=display:flex><span>Same name, same mobile	95 (fuzzy)	100 (exact)	195	⚠️ Warn
+</span></span><span style=display:flex><span>Similar name, different mobile	90 (fuzzy)	0	90	✅ Pass
+</span></span><span style=display:flex><span>Different name, same mobile	0	100 (exact)	100	✅ Pass
+</span></span><span style=display:flex><span>Similar name, same mobile	85 (fuzzy)	100 (exact)	185	⚠️ Warn
+</span></span><span style=display:flex><span>Scenario 4: Tiered Validation (Warn → Block)
+</span></span><span style=display:flex><span>Goal: Warn at low confidence, block at high confidence
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>yaml
+</span></span><span style=display:flex><span>Rule 1: Possible Duplicate Warning
+</span></span><span style=display:flex><span>  Threshold: 120
+</span></span><span style=display:flex><span>  Action: Warn
+</span></span><span style=display:flex><span>  Conditions: name(100) + mobile(50) + email(50)
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>Rule 2: Definite Duplicate Block
+</span></span><span style=display:flex><span>  Threshold: 180
+</span></span><span style=display:flex><span>  Action: Block
+</span></span><span style=display:flex><span>  Conditions: name(100) + mobile(50) + email(50)
+</span></span><span style=display:flex><span><blockquote class="book-hint info">
+ Performance Optimization
+Both rules check same fields → Candidates fetched once (cached!)
+System evaluates both scores, Block takes priority over Warn </blockquote>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>Scenario 5: Date Range for Event Deduplication
+</span></span><span style=display:flex><span>Goal: Prevent booking same venue on overlapping dates
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>yaml
+</span></span><span style=display:flex><span>Rule Name: Event Date Overlap Check
+</span></span><span style=display:flex><span>Document Type: Event Booking
+</span></span><span style=display:flex><span>Trigger: On Save
+</span></span><span style=display:flex><span>Action: Block
+</span></span><span style=display:flex><span>Threshold Score: 150
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>Conditions:
+</span></span><span style=display:flex><span>  - venue_name (Exact, weight=100)
+</span></span><span style=display:flex><span>  - event_date (Date Range, window_days=3, weight=100)
+</span></span><span style=display:flex><span>How it works:
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>User books &#34;Grand Hall&#34; for 2024-12-25
+</span></span><span style=display:flex><span>System finds existing booking for 2024-12-24
+</span></span><span style=display:flex><span>Date diff: 1 day ≤ 3 days window
+</span></span><span style=display:flex><span>Score: 100 (venue) + 100 (date) = 200 ≥ 150 ✅
+</span></span><span style=display:flex><span>Result: Booking blocked
+</span></span><span style=display:flex><span>Scenario 6: Conditional Rules (filter_condition)
+</span></span><span style=display:flex><span>Goal: Apply stricter rules to companies, lenient for individuals
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>yaml
+</span></span><span style=display:flex><span>Rule 1: Individual Party Check
+</span></span><span style=display:flex><span>  Filter: doc.type == &#34;Individual&#34;
+</span></span><span style=display:flex><span>  Threshold: 120
+</span></span><span style=display:flex><span>  Action: Warn
+</span></span><span style=display:flex><span>  Conditions: name(100) + mobile(50)
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>Rule 2: Company Party Check
+</span></span><span style=display:flex><span>  Filter: doc.type == &#34;Company&#34;
+</span></span><span style=display:flex><span>  Threshold: 180
+</span></span><span style=display:flex><span>  Action: Block
+</span></span><span style=display:flex><span>  Conditions: name(100) + tax_id(100) + business_reg(100)
+</span></span><span style=display:flex><span>How it works:
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>Individual creation → Rule 1 applies, lenient warning
+</span></span><span style=display:flex><span>Company creation → Rule 2 applies, strict blocking
+</span></span><span style=display:flex><span>Scenario 7: High-Value Transaction Monitoring
+</span></span><span style=display:flex><span>Goal: Only check duplicates for large invoices
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>yaml
+</span></span><span style=display:flex><span>Rule Name: High-Value Invoice Duplicate Check
+</span></span><span style=display:flex><span>Document Type: Sales Invoice
+</span></span><span style=display:flex><span>Trigger: On Submit
+</span></span><span style=display:flex><span>Action: Block
+</span></span><span style=display:flex><span>Threshold Score: 150
+</span></span><span style=display:flex><span>Filter Condition: doc.grand_total &gt; 10000
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>Conditions:
+</span></span><span style=display:flex><span>  - customer (Exact, weight=100)
+</span></span><span style=display:flex><span>  - posting_date (Date Range, window=7, weight=50)
+</span></span><span style=display:flex><span>  - grand_total (Exact, weight=100)
+</span></span><span style=display:flex><span>How it works:
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>Invoice for $5,000 → Rule skipped (filter_condition False)
+</span></span><span style=display:flex><span>Invoice for $15,000 → Rule applies
+</span></span><span style=display:flex><span>Best Practices
+</span></span><span style=display:flex><span>1. Start with Warnings
+</span></span><span style=display:flex><span><blockquote class="book-hint warning">
+ Always use Action: Warn initially to gather data, then switch to Block after tuning. </blockquote>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>2. Use normalized_party_name
+</span></span><span style=display:flex><span>For Party Master, always use normalized_party_name instead of party_name for better fuzzy matching.
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>3. Set Realistic Thresholds
+</span></span><span style=display:flex><span>Strict: 80-90% of total weight
+</span></span><span style=display:flex><span>Balanced: 60-75% of total weight
+</span></span><span style=display:flex><span>Lenient: 40-60% of total weight
+</span></span><span style=display:flex><span>4. Layer Your Rules
+</span></span><span style=display:flex><span>Use multiple rules with different thresholds:
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>Low threshold → Warn
+</span></span><span style=display:flex><span>High threshold → Block
+</span></span><span style=display:flex><span>5. Use Bypass Roles
+</span></span><span style=display:flex><span>Add bypass roles for administrators or data migration users.
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>Performance Optimization
+</span></span><span style=display:flex><span><blockquote class="book-hint info">
+ Automatic Optimization
+The system automatically optimizes when multiple rules check the same fields:
+
+Before: 5 rules × 1 query each = 5 database queries
+After:  5 rules, same fields = 1 cached query
+Result: Up to 80% reduction in database load! 🚀 </blockquote>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>Field Reference
+</span></span><span style=display:flex><span>Data Quality Rule (Parent)
+</span></span><span style=display:flex><span>Field	Type	Description
+</span></span><span style=display:flex><span>rule_name	Data	Unique name for the rule
+</span></span><span style=display:flex><span>document_type	Link	Target DocType to monitor
+</span></span><span style=display:flex><span>trigger	Select	When to check (On Save/On Submit)
+</span></span><span style=display:flex><span>action	Select	What to do (Warn/Block)
+</span></span><span style=display:flex><span>threshold_score	Float	Minimum score to trigger action
+</span></span><span style=display:flex><span>enabled	Check	Enable/disable this rule
+</span></span><span style=display:flex><span>filter_condition	Code	Optional Python expression to filter documents
+</span></span><span style=display:flex><span>bypass_roles	Table	Roles that can bypass this rule
+</span></span><span style=display:flex><span>conditions	Table	List of field comparison conditions
+</span></span><span style=display:flex><span>Data Quality Rule Condition (Child)
+</span></span><span style=display:flex><span>Field	Type	Depends On	Description
+</span></span><span style=display:flex><span>field	Autocomplete	-	Field to check for duplicates
+</span></span><span style=display:flex><span>check_type	Select	-	Exact Match / Fuzzy Match / Date Range
+</span></span><span style=display:flex><span>weight	Float	-	Importance/contribution of this condition
+</span></span><span style=display:flex><span>minimum_similarity	Percent	Fuzzy Match	Minimum similarity % (default: 80%)
+</span></span><span style=display:flex><span>window_days	Int	Date Range	Allowed difference in days
+</span></span><span style=display:flex><span>API Reference
+</span></span><span style=display:flex><span>Backend Functions
+</span></span><span style=display:flex><span>python
+</span></span><span style=display:flex><span># Normalize text for fuzzy matching
+</span></span><span style=display:flex><span>from uph.party.controllers.mdm import normalize_text
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>normalized = normalize_text(&#34;Café Société&#34;)
+</span></span><span style=display:flex><span># Returns: &#34;cafe societe&#34;
+</span></span><span style=display:flex><span>python
+</span></span><span style=display:flex><span># Manual validation
+</span></span><span style=display:flex><span>from uph.party.controllers.mdm import validate_document_quality
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>doc = frappe.get_doc(&#34;Party Master&#34;, &#34;PM-0001&#34;)
+</span></span><span style=display:flex><span>validate_document_quality(doc, &#34;validate&#34;)
+</span></span><span style=display:flex><span>Bulk Update Script
+</span></span><span style=display:flex><span>Update existing records with normalized names:
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>python
+</span></span><span style=display:flex><span>from uph.party.controllers.mdm import normalize_text
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>parties = frappe.get_all(&#34;Party Master&#34;, fields=[&#34;name&#34;, &#34;party_name&#34;])
+</span></span><span style=display:flex><span>for p in parties:
+</span></span><span style=display:flex><span>    if p.party_name:
+</span></span><span style=display:flex><span>        norm = normalize_text(p.party_name)
+</span></span><span style=display:flex><span>        frappe.db.set_value(
+</span></span><span style=display:flex><span>            &#34;Party Master&#34;, 
+</span></span><span style=display:flex><span>            p.name, 
+</span></span><span style=display:flex><span>            &#34;normalized_party_name&#34;, 
+</span></span><span style=display:flex><span>            norm, 
+</span></span><span style=display:flex><span>            update_modified=False
+</span></span><span style=display:flex><span>        )
+</span></span><span style=display:flex><span>        
+</span></span><span style=display:flex><span>frappe.db.commit()
+</span></span><span style=display:flex><span>print(f&#34;Updated {len(parties)} records.&#34;)
+</span></span><span style=display:flex><span>Troubleshooting
+</span></span><span style=display:flex><span>Rules Not Triggering
+</span></span><span style=display:flex><span><details><summary>Check these items</summary><div class=markdown-inner>
+
+
+Rule enabled: Ensure enabled = 1
+Correct trigger: Match trigger (On Save/On Submit) with your action
+Filter condition: Check if filter_condition is excluding your document
+Bypass roles: Verify your user doesn't have a bypass role
+Threshold too high: Lower the threshold temporarily for testing </div></details>
+</span></span><span style=display:flex><span>Performance Issues
+</span></span><span style=display:flex><span><details><summary>Optimization tips</summary><div class=markdown-inner>
+
+
+Add filter conditions: Skip unnecessary checks
+Use exact match first: Put exact match conditions before fuzzy
+Limit fuzzy fields: Only use fuzzy match on critical fields
+Reduce candidate pool: Use exact/date range to narrow candidates
+Check database indexes: Ensure indexed fields are used in conditions </div></details>
+</span></span><span style=display:flex><span>False Positives
+</span></span><span style=display:flex><span><details><summary>Tuning recommendations</summary><div class=markdown-inner>
+
+
+Increase threshold: Require higher confidence
+Increase minimum_similarity: For fuzzy matches, raise from 80% to 85-90%
+Add more conditions: Combine multiple fields for better accuracy
+Use filter conditions: Apply rules selectively
+Adjust weights: Increase weight of critical fields </div></details>
+</span></span><span style=display:flex><span>Migration Guide
+</span></span><span style=display:flex><span>From Legacy System
+</span></span><span style=display:flex><span>If migrating from a custom deduplication system:
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>Identify existing rules: Document current logic
+</span></span><span style=display:flex><span>Create corresponding Data Quality Rules: Map to new structure
+</span></span><span style=display:flex><span>Test with Action: Warn: Gather data before blocking
+</span></span><span style=display:flex><span>Tune thresholds: Based on real-world matches
+</span></span><span style=display:flex><span>Switch to Block: Once confident in accuracy
+</span></span><span style=display:flex><span>Remove old code: Clean up legacy validation
+</span></span><span style=display:flex><span>Adding New DocTypes
+</span></span><span style=display:flex><span>To enable for a new DocType:
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>Add normalized_* fields (if using fuzzy match)
+</span></span><span style=display:flex><span>Create Data Quality Rules via UI
+</span></span><span style=display:flex><span>Test thoroughly with sample data
+</span></span><span style=display:flex><span>Monitor for false positives/negatives
+</span></span><span style=display:flex><span>Adjust weights and thresholds as needed
+</span></span><span style=display:flex><span>License
+</span></span><span style=display:flex><span>Copyright (c) 2024, Abdo Ruzaqi and contributors</span></span></code></pre></div></article><footer class=book-footer><div class="flex flex-wrap justify-between"><div><a class="flex align-center" href=https://github.com/Sendipad/uph/commit/81141388a0289f5729eafa382144ef40cd7a6a83 title='Last modified by Abdo Ruzaqi | November 23, 2025' target=_blank rel=noopener><img src=/uph/icons/calendar.svg class=book-icon alt=Calendar>
+<span>November 23, 2025</span></a></div><div></div></div><div class="flex flex-wrap justify-between"><span><a href=/uph/en/docs/introduction/ class="flex align-center"><img src=/uph/icons/backward.svg class=book-icon alt=Backward>
+<span>Introduction</span>
+</a></span><span><a href=/uph/en/docs/introduction/Installation/ class="flex align-center"><span>Installation</span>
+<img src=/uph/icons/forward.svg class=book-icon alt=Forward></a></span></div><div class=book-comments></div><script>(function(){document.querySelectorAll("pre:has(code)").forEach(e=>{e.addEventListener("click",e.focus),e.addEventListener("copy",function(t){if(t.preventDefault(),navigator.clipboard){const t=window.getSelection().toString()||e.textContent;navigator.clipboard.writeText(t)}})})})()</script></footer><label for=menu-control class="hidden book-menu-overlay"></label></div><aside class=book-toc><div class=book-toc-content><nav id=TableOfContents><ul><li><a href=#data-quality-rules>Data Quality Rules</a><ul><li><a href=#overview>Overview</a></li><li><a href=#core-concepts>Core Concepts</a><ul><li><a href=#rule-structure>Rule Structure</a></li><li><a href=#condition-types>Condition Types</a></li><li><a href=#scoring-formula>Scoring Formula</a></li></ul></li></ul></li></ul></nav></div></aside></main></body></html>
