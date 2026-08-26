@@ -11,10 +11,17 @@ from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
     get_accounting_dimensions,
     get_dimension_with_children,
 )
-from ruzaqi_app.ruzaqi_app.report.sub_accounts_gl_summary.sub_accounts_gl_summary import (
-    get_sales_invoice_count,
-    get_purchase_invoice_count,
-)
+# from ruzaqi_app.ruzaqi_app.report.sub_accounts_gl_summary.sub_accounts_gl_summary import (
+#    get_sales_invoice_count,
+#    get_purchase_invoice_count,
+# )
+# Temporary patch: ruzaqi_app not available
+def get_sub_account_gl_summary_columns():
+    return []
+
+def get_sub_account_gl_summary_data(*args, **kwargs):
+    return []
+
 from erpnext.accounts.report.financial_statements import get_cost_centers_with_children
 
 

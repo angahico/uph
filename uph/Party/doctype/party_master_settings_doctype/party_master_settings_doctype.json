@@ -22,7 +22,13 @@
   "warn_not_submitted_document"
  ],
  "fields": [
-  {
+{
+  "fieldname": "is_party_gl_effected",
+  "fieldtype": "Check",
+  "label": "Is Party GL Effected",
+  "default": "0"
+},
+{
    "fieldname": "document_type",
    "fieldtype": "Link",
    "in_list_view": 1,

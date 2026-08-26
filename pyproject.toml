@@ -1,12 +1,18 @@
 [project]
 name = "uph"
 authors = [
-    { name = "Abdo Mohammed Ruzaqi", email = "ruzaqi@gmail.com"}
+    { name = "Abdo Mohammed Ruzaqi", email = "ruzaqi@gmail.com" }
 ]
-description = "Unified Party Hub (UPH) is a Frappe-based extension for ERPNext designed to centralize and organize all party-related entities in a structured hierarchy. It introduces the Party Master, a tree-based Doctype that serves as a single source of truth for managing different party types (Customers, Suppliers, Employees, Shareholders, etc.), allowing businesses to efficiently support multi-currencies business transacition classify and track relationships."
+description = "Unified Party Hub (UPH) is a Frappe-based extension for ERPNext designed to centralize and organize all party-related entities in a structured hierarchy. It introduces the Party Master, ..."
 requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]
+
+# ADD THIS BLOCK ↓↓↓
+packages = [
+    { include = "uph" }
+]
+
 dependencies = [
     # "frappe~=15.0.0" # Installed and managed by bench.
 ]

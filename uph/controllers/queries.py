@@ -587,7 +587,7 @@ def build_fetch_parties_query(doctype: str, party_master: str | list = None):
             PartyType.customer_name.as_("party_name"),
             PartyType.default_currency.as_("currency"),
             ConstantColumn(doctype).as_("party_type"),
-            PartyType.party_master,
+            PartyType.party_master.as_("party_master"),
             (
                 PartyType.is_default_for_party_master.as_("is_default")
                 if meta.has_field("is_default_for_party_master")
@@ -600,7 +600,7 @@ def build_fetch_parties_query(doctype: str, party_master: str | list = None):
             PartyType.supplier_name.as_("party_name"),
             PartyType.default_currency.as_("currency"),
             ConstantColumn(doctype).as_("party_type"),
-            PartyType.party_master,
+            PartyType.party_master.as_("party_master"),
             (
                 PartyType.is_default_for_party_master.as_("is_default")
                 if meta.has_field("is_default_for_party_master")
@@ -613,7 +613,7 @@ def build_fetch_parties_query(doctype: str, party_master: str | list = None):
             PartyType.employee_name.as_("party_name"),
             PartyType.salary_currency.as_("currency"),
             ConstantColumn(doctype).as_("party_type"),
-            PartyType.party_master,
+            PartyType.party_master.as_("party_master"),
             (
                 PartyType.is_default_for_party_master.as_("is_default")
                 if meta.has_field("is_default_for_party_master")
@@ -630,7 +630,7 @@ def build_fetch_parties_query(doctype: str, party_master: str | list = None):
             ),
             ConstantColumn("").as_("currency"),
             ConstantColumn(doctype).as_("party_type"),
-            PartyType.party_master,
+            PartyType.party_master.as_("party_master"),
             (
                 PartyType.is_default_for_party_master.as_("is_default")
                 if meta.has_field("is_default_for_party_master")
@@ -639,12 +639,12 @@ def build_fetch_parties_query(doctype: str, party_master: str | list = None):
         )
     if party_master:
         if isinstance(party_master, str):
-            query = query.where(PartyType.party_master == party_master)
+            query = query.where(PartyType.party_master.as_("party_master") == party_master)
         elif isinstance(party_master, list):
-            query = query.where(PartyType.party_master.isin(party_master))
+            query = query.where(PartyType.party_master.as_("party_master").isin(party_master))
     else:
         query = query.where(
-            PartyType.party_master.isnotnull() & (PartyType.party_master != "")
+            PartyType.party_master.as_("party_master").isnotnull() & (PartyType.party_master.as_("party_master") != "")
         )
     return query
 
@@ -672,7 +672,7 @@ def get_linked_parties_list(party_master_filters: str | list = None, party_type=
                 PartyType.customer_name.as_("party_name"),
                 PartyType.default_currency.as_("currency"),
                 ConstantColumn(pt).as_("party_type"),
-                PartyType.party_master,
+                PartyType.party_master.as_("party_master"),
             )
         elif pt == "Supplier":
             q = q.select(
@@ -680,7 +680,7 @@ def get_linked_parties_list(party_master_filters: str | list = None, party_type=
                 PartyType.supplier_name.as_("party_name"),
                 PartyType.default_currency.as_("currency"),
                 ConstantColumn(pt).as_("party_type"),
-                PartyType.party_master,
+                PartyType.party_master.as_("party_master"),
             )
         elif pt == "Employee":
             q = q.select(
@@ -688,7 +688,7 @@ def get_linked_parties_list(party_master_filters: str | list = None, party_type=
                 PartyType.employee_name.as_("party_name"),
                 PartyType.salary_currency.as_("currency"),
                 ConstantColumn(pt).as_("party_type"),
-                PartyType.party_master,
+                PartyType.party_master.as_("party_master"),
             )
         else:
             q = q.select(
@@ -700,31 +700,31 @@ def get_linked_parties_list(party_master_filters: str | list = None, party_type=
                 ),
                 ConstantColumn("").as_("currency"),
                 ConstantColumn(pt).as_("party_type"),
-                PartyType.party_master,
+                PartyType.party_master.as_("party_master"),
             )
 
         # Apply filtering based on party_master_filters
         if party_master_filters is None:
             q = q.where(
-                (PartyType.party_master.isnull()) | (PartyType.party_master == "")
+                (PartyType.party_master.as_("party_master").isnull()) | (PartyType.party_master.as_("party_master") == "")
             )
         elif isinstance(party_master_filters, str):
-            q = q.where(PartyType.party_master == party_master_filters)
+            q = q.where(PartyType.party_master.as_("party_master") == party_master_filters)
         elif isinstance(party_master_filters, list):
             if len(party_master_filters) == 1:
-                q = q.where(PartyType.party_master.isin(party_master_filters))
+                q = q.where(PartyType.party_master.as_("party_master").isin(party_master_filters))
             elif len(party_master_filters) > 1:
                 filter_type, values = party_master_filters[0], party_master_filters[1]
 
                 if isinstance(values, list):
                     if filter_type == "not in":
-                        q = q.where(PartyType.party_master.notin(values))
+                        q = q.where(PartyType.party_master.as_("party_master").notin(values))
                     elif filter_type == "in":
-                        q = q.where(PartyType.party_master.isin(values))
+                        q = q.where(PartyType.party_master.as_("party_master").isin(values))
                 elif filter_type == "is" and values == "not set":
                     q = q.where(
-                        (PartyType.party_master.isnull())
-                        | (PartyType.party_master == "")
+                        (PartyType.party_master.as_("party_master").isnull())
+                        | (PartyType.party_master.as_("party_master") == "")
                     )
 
         queries.append(q)
