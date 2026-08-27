@@ -1,0 +1,23 @@
+# Fins de ligne : LF partout, quel que soit le systeme.
+#
+# ☠️ POURQUOI CE FICHIER EXISTE
+# Sans lui, un poste Windows convertit chaque fichier en CRLF au telechargement.
+# Git voit alors TOUTES les lignes comme modifiees : 3460 ajouts / 3460
+# suppressions pour un fichier ou personne n'a rien change. Impossible de
+# distinguer un vrai travail d'une reecriture de forme.
+#
+# Ce reglage vit dans le DEPOT, donc il s'applique a tout le monde. Un reglage
+# pose sur un seul poste ne protege que ce poste.
+* text=auto eol=lf
+
+# Fichiers binaires : ne jamais y toucher.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.onnx binary
